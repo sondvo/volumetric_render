@@ -2,9 +2,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-
-from .mesh import volume_to_meshes
-from .storage import load_volume
+from fastapi.responses import FileResponse
 
 app = FastAPI(title="Volumetric Render API")
 
@@ -15,19 +13,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-VOLUME_PATH = Path(__file__).resolve().parent.parent / "data" / "volume.npz"
-Z_VIZ_SCALE = 10  # visualization-only z exaggeration, applied on top of the saved spacing
+NIFTI_PATH = Path(__file__).resolve().parent.parent / "data" / "volume.nii.gz"
 
-if not VOLUME_PATH.exists():
+if not NIFTI_PATH.exists():
     raise FileNotFoundError(
-        f"{VOLUME_PATH} not found. Prepare it first, e.g.:\n"
-        f"  python scripts/build_example_volume.py"
+        f"{NIFTI_PATH} not found. Prepare it first, e.g.:\n"
+        f"  python scripts/build_example_volume.py && python scripts/build_nifti.py"
     )
-volume, spacing = load_volume(VOLUME_PATH)
-render_spacing = (spacing[0] * Z_VIZ_SCALE, spacing[1], spacing[2])
-structures = volume_to_meshes(volume, spacing=render_spacing)
 
 
-@app.get("/api/mesh")
-def get_mesh():
-    return {"structures": structures}
+@app.get("/api/volume.nii.gz")
+def get_volume():
+    return FileResponse(NIFTI_PATH, media_type="application/gzip")

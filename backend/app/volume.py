@@ -102,3 +102,20 @@ def count_components(volume):
     """Number of 3D connected components in a binary volume."""
     _, n_labels = label(volume)
     return n_labels
+
+
+def downsample_volume(volume, factor):
+    """Block-max downsample by `factor` along each axis -- for local preview
+    on machines that can't fit label()/marching_cubes over the full volume
+    in memory (e.g. a 91x5000x5000 scan is 2.3GB as uint8, but label()'s
+    output alone is ~9GB as int32). Not a substitute for running the real
+    pipeline at full resolution, e.g. on HPC.
+
+    Uses max (not mean/nearest) so a thin structure that only fills part of
+    a block still survives instead of being averaged/sampled away.
+    """
+    n, h, w = volume.shape
+    n2, h2, w2 = n - n % factor, h - h % factor, w - w % factor
+    trimmed = volume[:n2, :h2, :w2]
+    blocks = trimmed.reshape(n2 // factor, factor, h2 // factor, factor, w2 // factor, factor)
+    return blocks.max(axis=(1, 3, 5))
