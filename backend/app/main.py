@@ -2,7 +2,9 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 app = FastAPI(title="Volumetric Render API")
 
@@ -13,15 +15,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-NIFTI_PATH = Path(__file__).resolve().parent.parent / "data" / "volume.nii.gz"
-
-if not NIFTI_PATH.exists():
-    raise FileNotFoundError(
-        f"{NIFTI_PATH} not found. Prepare it first, e.g.:\n"
-        f"  python scripts/build_example_volume.py && python scripts/build_nifti.py"
-    )
-
-
-@app.get("/api/volume.nii.gz")
-def get_volume():
-    return FileResponse(NIFTI_PATH, media_type="application/gzip")
+# Serves whatever NIfTI file(s) are in data/ -- e.g. GET /data/volume.nii.gz.
+# Resolved per request, not checked/loaded at startup (check_dir=False: the
+# app has no opinion about what data exists, or whether data/ even exists
+# yet, until a request actually asks for a file).
+app.mount("/data", StaticFiles(directory=DATA_DIR, check_dir=False), name="data")

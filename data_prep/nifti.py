@@ -1,6 +1,5 @@
-"""Convert our (volume, spacing) format to NIfTI, the format Niivue loads
-directly -- it raycasts the voxel data on the GPU, so no mesh extraction is
-needed at all for the frontend to render it.
+"""Convert our (volume, spacing) format to NIfTI, the format Niivue (and the
+backend app) consumes directly.
 """
 
 import nibabel as nib

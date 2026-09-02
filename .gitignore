@@ -217,5 +217,6 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Generated volume data (produced by backend/scripts/build_example_volume.py)
+# Generated volume data
 backend/data/
+data_prep/data/
